@@ -1,0 +1,20 @@
+name: Notebook CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  execute-notebooks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Validate notebook JSON structure
+        run: |
+          python -c "import pathlib, nbformat; [nbformat.validate(nbformat.read(p, as_version=4)) for p in sorted(pathlib.Path('.').rglob('*.ipynb'))]"
